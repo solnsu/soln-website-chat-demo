@@ -4,7 +4,7 @@ export type WebsiteChatCopy = {
   open: string; close: string; title: string; greeting: string; placeholder: string; send: string;
   timeGreetings: Record<'morning' | 'noon' | 'afternoon' | 'evening', string>;
   loading: string; loadOlder: string; retry: string; startNew: string;
-  unavailable: string; loadFailed: string; sendFailed: string; expired: string; ended: string;
+  unavailable: string; loadFailed: string; sendFailed: string; expired: string; ended: string; humanReceptionAccepted: string;
   voice: string; location: string; reply: string;
   voicePlayback: Record<'label' | 'loading' | 'failed' | 'play' | 'pause' | 'seek', string>;
   mediaNotAllowed: string; remove: string; download: string; mediaFailed: string; invalidFiles: string; recording: string;
@@ -30,14 +30,14 @@ export const websiteChatCopy: Record<'en' | 'zh-CN', WebsiteChatCopy> = {
     loadFailed: 'Could not refresh the conversation. Please try again.',
     sendFailed: 'Message not sent. Your text has been kept; please try again.',
     expired: 'This visitor session has expired. Start a new conversation to continue.',
-    ended: 'Session ended',
+    ended: 'Session ended', humanReceptionAccepted: 'Currently handled by {name}',
     handoff: 'Your conversation is being transferred. Please wait for the next support member.',
     voice: 'Record a voice message',
     voicePlayback: { label: 'Voice message', loading: 'Loading voice message', failed: 'Could not play voice message. Open audio',
       play: 'Play voice message', pause: 'Pause voice message', seek: 'Voice playback position' },
     location: 'Location', reply: 'Quote', remove: 'Remove', download: 'Download',
     mediaNotAllowed: 'This chat does not allow this media type.',
-    mediaFailed: 'Could not load media. Retry', invalidFiles: 'Choose up to 10 nonempty files, at most 16 MB each.',
+    mediaFailed: 'Could not load media. Retry', invalidFiles: 'Choose up to 10 nonempty files, at most 50 MB each.',
     recording: 'Recording', stopRecording: 'Finish recording', pauseRecording: 'Pause recording playback',
     deleteRecording: 'Delete recording', requestingMicrophone: 'Requesting microphone access…', finishingRecording: 'Finishing recording…',
     recordingWaveform: 'Live recording waveform', recordingSeek: 'Recording playback position',
@@ -67,14 +67,14 @@ export const websiteChatCopy: Record<'en' | 'zh-CN', WebsiteChatCopy> = {
     placeholder: '输入消息…', send: '发送', loading: '正在加载会话',
     loadOlder: '加载更早的消息', retry: '重试', startNew: '新会话', unavailable: '在线咨询暂时不可用。',
     loadFailed: '会话刷新失败，请重试。', sendFailed: '消息未发送，输入内容已保留，请重试。',
-    expired: '游客会话已过期，请开始新会话后继续。', ended: '会话已结束',
+    expired: '游客会话已过期，请开始新会话后继续。', ended: '会话已结束', humanReceptionAccepted: '当前由 {name} 接待',
     handoff: '会话正在转接，请等待下一位客服接单。', showMore: '显示更多', collapse: '收起',
     voice: '录制语音消息',
     voicePlayback: { label: '语音消息', loading: '正在加载语音', failed: '语音播放失败，打开音频',
       play: '播放语音', pause: '暂停语音', seek: '语音播放位置' },
     location: '位置', reply: '引用', remove: '移除', download: '下载',
     mediaNotAllowed: '当前会话不允许发送该类型的媒体。',
-    mediaFailed: '媒体加载失败，点击重试', invalidFiles: '最多选择 10 个非空文件，每个不超过 16 MB。',
+    mediaFailed: '媒体加载失败，点击重试', invalidFiles: '最多选择 10 个非空文件，每个不超过 50 MB。',
     recording: '录音中', stopRecording: '结束录音', pauseRecording: '暂停试听',
     deleteRecording: '删除录音', requestingMicrophone: '正在请求麦克风权限…', finishingRecording: '正在完成录音…',
     recordingWaveform: '实时录音波形', recordingSeek: '录音播放位置', recordingSeekPosition: '{position} / {duration} 秒',

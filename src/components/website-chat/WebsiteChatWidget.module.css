@@ -50,13 +50,20 @@
 .mobileLayer {
   position: fixed;
   z-index: 1050;
+  inset: 0;
+  height: 100lvh;
+  background: #171717;
+  overflow: hidden;
+  overscroll-behavior: none;
+}
+.mobileBoundary {
+  position: absolute;
   top: var(--website-chat-viewport-top, 0px);
   left: 0;
   width: 100%;
   height: var(--website-chat-viewport-height, 100dvh);
-  overscroll-behavior: none;
+  min-height: 0;
 }
-.mobileBoundary { width: 100%; height: 100%; }
 .mobileLayer .panel { width: 100%; height: 100%; border: 0; border-radius: 0; }
 .mobileLayer .header { padding: max(12px, env(safe-area-inset-top)) 16px 12px; }
 .close { display: grid; place-items: center; flex-shrink: 0; width: 40px; height: 40px; border-radius: 50%; cursor: pointer; }
@@ -117,10 +124,12 @@
 .input { display: block; border: 0; border-radius: 0; box-shadow: none; font-size: 15px; line-height: 1.6; }
 .input::placeholder { color: var(--soln-base-text-tertiary); }
 .mobileComposer { padding: 8px 10px calc(8px + max(0px, env(safe-area-inset-bottom) - var(--cp-mobile-keyboard-inset, 0px))); }
-.mobileComposer:has(.mobileEmojiDock) { padding-bottom: 0; }
-.mobileEmojiDock { display: flex; height: min(320px, 45dvh); padding: 12px 0 max(8px, env(safe-area-inset-bottom)); }
+.mobileComposer:has(.mobileEmojiDock[data-reserving="true"]) { padding-bottom: 0; }
+.mobileEmojiDock { display: flex; }
+.mobileEmojiPanel { display: flex; width: 100%; height: 100%; min-height: 0; padding: 12px 0 max(8px, env(safe-area-inset-bottom)); box-sizing: border-box; }
+.mobileEmojiDock[aria-hidden="true"] > div { visibility: hidden; pointer-events: none; }
 .mobileReactionPicker { display: flex; height: 100%; padding: 12px 16px max(12px, env(safe-area-inset-bottom)); }
-.mobileEmojiDock > div, .mobileReactionPicker > div { width: 100%; max-width: none; }
+.mobileEmojiPanel > div, .mobileReactionPicker > div { width: 100%; max-width: none; }
 .messages:global(.tenant-chat-messages--mobile),
 .messages:global(.tenant-chat-messages--mobile) * { -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }
 
@@ -135,11 +144,6 @@
 .media .attachment { padding: 6px 0; text-align: start; }
 .stickerMedia { position: relative; width: 64px; height: 64px; display: grid; place-items: center; }
 .stickerMedia img { width: 64px; height: 64px; object-fit: contain; }
-
-.message :global(.tenant-chat-message__actions) { display: flex; align-items: center; gap: 8px; color: var(--chat-muted); font-size: 11px; }
-.message :global(.tenant-chat-message__actions) button { display: grid; place-items: center; cursor: pointer; }
-.copyMessage { border: 0; background: transparent; color: inherit; padding: 2px; border-radius: 4px; }
-.copyMessage:hover { color: var(--soln-base-text); background: var(--soln-base-fill-hover); }
 
 .systemNotice {
   margin: 12px 16px;

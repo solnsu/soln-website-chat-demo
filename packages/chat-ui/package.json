@@ -9,6 +9,7 @@
       "import": "./src/index.ts"
     },
     "./styles.css": "./src/styles.css",
+    "./message-actions.css": "./src/message-actions.css",
     "./emoji-catalog": "./src/emoji-catalog.ts",
     "./voice": "./src/voice.ts",
     "./voice.css": "./src/voice.css",
@@ -18,7 +19,11 @@
     "./reactions.css": "./src/reactions.css",
     "./media": "./src/media.ts",
     "./media.css": "./src/media.css",
-    "./default-avatars": "./src/default-avatars.ts"
+    "./default-avatars": "./src/default-avatars.ts",
+    "./message-arrival-sound": "./src/useMessageArrivalSound.ts",
+    "./message-arrived.mp3": "./assets/message-arrived.mp3",
+    "./mobile-input-panel": "./src/useChatMobileInputPanel.ts",
+    "./mobile-input-panel.css": "./src/mobile-input-panel.css"
   },
   "scripts": {
     "typecheck": "tsc -p tsconfig.json --noEmit"
@@ -30,6 +35,7 @@
   },
   "dependencies": {
     "@rc-component/virtual-list": "1.4.0",
-    "emojibase-data": "16.0.3"
+    "emojibase-data": "16.0.3",
+    "emojibase-regex": "16.0.0"
   }
 }

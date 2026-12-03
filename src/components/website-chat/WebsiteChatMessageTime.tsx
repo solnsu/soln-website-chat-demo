@@ -17,7 +17,7 @@ export function WebsiteChatMessageTime({ body, createdAt, label, copy }: {
   }, [copied]);
   return <>
     <time className={styles.time} dateTime={createdAt}>{label}</time>
-    {body ? <button type="button" className={styles.copyMessage} title={copied ? copy.copied : copy.copy}
+    {body ? <button type="button" title={copied ? copy.copied : copy.copy}
       aria-label={copied ? copy.copied : copy.copy} onClick={async event => {
         event.stopPropagation();
         try { await navigator.clipboard.writeText(body); setCopied(true); setFailed(false); }

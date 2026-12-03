@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { AnonymousChatError, createAnonymousChatClient, type AnonymousChatClient,
   type AnonymousChatMessage, type AnonymousChatSession, type ChatAnonymousSendInput } from '@soln/chat-sdk';
+import { useMessageArrivalSound } from '@soln/chat-ui/message-arrival-sound';
 import type { WebsiteChatConfig } from '@/lib/website-chat-config';
 import { mergeChatHistory } from './chat-history';
 
@@ -23,6 +24,8 @@ export function useWebsiteChat(config: WebsiteChatConfig, active: boolean) {
   const sendingRef = useRef(false), olderRef = useRef(false), historyLoaded = useRef(false);
   const pendingSend = useRef<{ key: string; input: ChatAnonymousSendInput } | null>(null);
   const readSequence = useRef('0');
+  const playArrivalSound = useMessageArrivalSound(true, '/audio/message-arrived.mp3');
+  const arrivals = useRef<{ conversationId: string; sequence: string } | null>(null);
   const storageKey = `soln:website-chat:${config.runtimeOrigin}:${config.entryId}`;
   useEffect(() => { mounted.current = true; return () => { mounted.current = false; }; }, []);
 
@@ -55,6 +58,15 @@ export function useWebsiteChat(config: WebsiteChatConfig, active: boolean) {
         ready.current = true;
         const page = await chat.listMessages({ limit: 50 });
         if (!mounted.current) return;
+        const previous = arrivals.current;
+        const latestSequence = page.items.reduce((latest, message) =>
+          BigInt(message.sequence) > BigInt(latest) ? message.sequence : latest,
+          previous?.conversationId === state.conversationId ? previous.sequence : '0');
+        const incoming = previous?.conversationId === state.conversationId && page.items.some(message =>
+          BigInt(message.sequence) > BigInt(previous.sequence) && !message.systemNotice
+          && (message.sender.kind === 'member' || message.sender.kind === 'agent'));
+        arrivals.current = { conversationId: state.conversationId, sequence: latestSequence };
+        if (incoming) playArrivalSound();
         setSession(state); setMessages(current => mergeChatHistory(current, page));
         if (!historyLoaded.current) setBefore(page.hasMore ? page.nextBeforeSequence : null);
         setError(current => current === 'sendFailed' ? current : null);
@@ -64,25 +76,23 @@ export function useWebsiteChat(config: WebsiteChatConfig, active: boolean) {
     refreshing.current = operation;
     void operation.finally(() => { if (refreshing.current === operation) refreshing.current = null; });
     return operation;
-  }, [getClient, recordError, storageKey]);
+  }, [getClient, playArrivalSound, recordError, storageKey]);
 
   useEffect(() => {
-    if (!active) return;
     let stopped = false;
     let running = false;
     let timer: ReturnType<typeof setTimeout> | undefined;
-    const visible = () => document.visibilityState !== 'hidden';
     const tick = async () => {
-      if (stopped || running || !visible()) return;
+      if (stopped || running) return;
       running = true;
       await refresh();
       running = false;
-      if (!stopped && !expired.current && visible()) timer = setTimeout(tick, 4000);
+      if (!stopped && !expired.current) timer = setTimeout(tick, 4000);
     };
-    const onVisibility = () => { clearTimeout(timer); if (document.visibilityState === 'visible') void tick(); };
+    const onVisibility = () => { if (document.visibilityState === 'visible' && !running) { clearTimeout(timer); void tick(); } };
     void tick(); document.addEventListener('visibilitychange', onVisibility);
     return () => { stopped = true; clearTimeout(timer); document.removeEventListener('visibilitychange', onVisibility); };
-  }, [active, refresh, retryVersion]);
+  }, [refresh, retryVersion]);
 
   useEffect(() => {
     if (!active || !session || document.visibilityState === 'hidden') return;
@@ -129,7 +139,7 @@ export function useWebsiteChat(config: WebsiteChatConfig, active: boolean) {
     if (!expired.current) return;
     try { localStorage.removeItem(storageKey); } catch { /* Storage may be disabled. */ }
     client.current = null; ready.current = false; expired.current = false; historyLoaded.current = false;
-    readSequence.current = '0'; pendingSend.current = null;
+    readSequence.current = '0'; pendingSend.current = null; arrivals.current = null;
     setSession(null); setMessages([]); setBefore(null); setLoading(true); setError(null);
     setRetryVersion(value => value + 1);
   };

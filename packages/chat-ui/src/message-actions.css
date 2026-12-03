@@ -1,0 +1,126 @@
+.tenant-chat-message time {
+  font-size: 12px;
+  line-height: 18px;
+}
+
+@keyframes tenant-chat-message-action-enter {
+  from {
+    opacity: 0;
+    transform: translateX(var(--tenant-chat-message-action-enter-x, -4px));
+  }
+
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+.tenant-chat-message__actions {
+  --tenant-chat-message-action-enter-x: -4px;
+  display: flex;
+  min-height: 24px;
+  align-items: center;
+  gap: 5px;
+  opacity: 1;
+  pointer-events: none;
+}
+
+.tenant-chat-message.is-own .tenant-chat-message__actions {
+  --tenant-chat-message-action-enter-x: 4px;
+  justify-content: flex-end;
+}
+
+.tenant-chat-message.is-peer .tenant-chat-message__actions {
+  justify-content: flex-start;
+}
+
+.tenant-chat-message.is-peer .tenant-chat-message__actions button {
+  order: 1;
+}
+
+.tenant-chat-message.is-peer .tenant-chat-message__actions time {
+  order: 2;
+}
+
+.tenant-chat-message__actions time,
+.tenant-chat-message__actions button {
+  opacity: 0;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .tenant-chat-message:hover .tenant-chat-message__actions,
+  .tenant-chat-message:focus-within .tenant-chat-message__actions {
+    pointer-events: auto;
+  }
+
+  .tenant-chat-message:hover .tenant-chat-message__actions time,
+  .tenant-chat-message:focus-within .tenant-chat-message__actions time,
+  .tenant-chat-message:hover .tenant-chat-message__actions button,
+  .tenant-chat-message:focus-within .tenant-chat-message__actions button {
+    opacity: 1;
+    animation: tenant-chat-message-action-enter 0.18s ease-out both;
+  }
+}
+
+.tenant-chat-messages--mobile .tenant-chat-message__actions {
+  display: none;
+}
+
+@media (hover: none), (pointer: coarse) {
+  .tenant-chat-message__actions {
+    display: none;
+  }
+}
+
+.tenant-chat-message__actions button:nth-of-type(2) {
+  animation-delay: 0.03s;
+}
+
+.tenant-chat-message__actions button:nth-of-type(3) {
+  animation-delay: 0.06s;
+}
+
+.tenant-chat-message__actions button:nth-of-type(4) {
+  animation-delay: 0.09s;
+}
+
+.tenant-chat-message__actions button:nth-of-type(5) {
+  animation-delay: 0.12s;
+}
+
+.tenant-chat-message__actions button {
+  display: inline-flex;
+  width: 24px;
+  height: 24px;
+  align-items: center;
+  justify-content: center;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  padding: 0;
+  color: var(--ant-color-text-tertiary);
+  cursor: pointer;
+  transition:
+    background-color 0.16s ease,
+    color 0.16s ease;
+}
+
+.tenant-chat-message__actions button:hover:not(:disabled),
+.tenant-chat-message__actions button:focus-visible:not(:disabled) {
+  background: var(--ant-color-fill-tertiary);
+  color: var(--ant-color-text);
+}
+
+.tenant-chat-message__actions button:disabled {
+  cursor: default;
+  filter: opacity(0.4);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tenant-chat-message:hover .tenant-chat-message__actions time,
+  .tenant-chat-message:focus-within .tenant-chat-message__actions time,
+  .tenant-chat-message:hover .tenant-chat-message__actions button,
+  .tenant-chat-message:focus-within .tenant-chat-message__actions button {
+    animation: none;
+  }
+}

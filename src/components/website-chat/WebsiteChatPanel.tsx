@@ -67,8 +67,11 @@ export default function WebsiteChatPanel({ config, active, copy, locale, mobile 
             }));
           }}>{chat.loadingOlder ? <SolnSpin size={16} color="currentColor" /> : copy.loadOlder}</button> : null}
         {chat.messages.map(message => {
-          if (message.systemNotice?.type === 'guest_session_ended') return <p key={`${conversationId}:${message.id}`}
+          const notice = message.systemNotice;
+          if (notice?.type === 'guest_session_ended') return <p key={`${conversationId}:${message.id}`}
             className={styles.systemNotice} data-message-id={message.id}>{copy.ended}</p>;
+          if (notice?.type === 'human_handoff_accepted') return <p key={`${conversationId}:${message.id}`}
+            className={styles.systemNotice} data-message-id={message.id}>{copy.humanReceptionAccepted.replace('{name}', () => notice.recipientName)}</p>;
           const own = message.sender.kind === 'visitor' && message.sender.id === chat.session?.visitor.id;
           const ownEmoji = message.reactions?.find(reaction => reaction.sender.kind === 'visitor'
             && reaction.sender.id === chat.session?.visitor.id)?.emoji;
@@ -78,7 +81,7 @@ export default function WebsiteChatPanel({ config, active, copy, locale, mobile 
             onMobileOpenChange={open => longPress.setOpenMessageId(open ? message.id : null)}
             onReply={() => setReply(message)} onReact={emoji => void chat.react(message.id, emoji)}>
           <ChatMessageLayout {...longPress.bind(message.id)} own={own} className={styles.message} data-own={own} data-message-id={message.id}
-            avatar={!own ? <WebsiteChatAvatar sender={message.sender} readMedia={chat.readMedia} /> : null}
+            avatar={!own ? <WebsiteChatAvatar sender={message.sender} autoReply={message.autoReply} readMedia={chat.readMedia} /> : null}
             sender={!own ? <span className={styles.sender}>{message.sender.name}</span> : null}
             actions={<WebsiteChatMessageTime body={message.body} createdAt={message.createdAt}
               label={clock.format(new Date(message.createdAt))} copy={copy} />}>

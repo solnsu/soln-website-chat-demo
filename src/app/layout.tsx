@@ -1,5 +1,7 @@
 import type { ReactNode } from 'react';
 import '@soln/chat-ui/styles.css';
+import '@soln/chat-ui/message-actions.css';
+import '@soln/chat-ui/mobile-input-panel.css';
 import '@soln/chat-ui/emoji.css';
 import '@soln/chat-ui/reactions.css';
 import './globals.css';

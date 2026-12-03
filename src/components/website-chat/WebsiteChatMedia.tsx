@@ -33,7 +33,7 @@ export function WebsiteChatMedia({ assetId, name, kind, mimeType, readMedia, cop
     if (!requested) { setContent(null); return; }
     let cancelled = false, url: string | undefined;
     setContent(null); setFailed(false);
-    void readMedia({ assetId }).then(data => {
+    void readMedia({ assetId, variant: kind === 'image' && !thumbnail ? 'preview' : 'original' }).then(data => {
       if (cancelled) return;
       // Never render active documents (including SVG/HTML) in the chat origin.
       const blob = contentBlob(data);
@@ -46,7 +46,7 @@ export function WebsiteChatMedia({ assetId, name, kind, mimeType, readMedia, cop
       }
     }).catch(() => { if (!cancelled) setFailed(true); });
     return () => { cancelled = true; if (url) URL.revokeObjectURL(url); };
-  }, [assetId, readMedia, requested, version]);
+  }, [assetId, kind, thumbnail, readMedia, requested, version]);
   const downloadFile = () => {
     if (content) {
       const link = document.createElement('a'); link.href = content.url; link.download = name;

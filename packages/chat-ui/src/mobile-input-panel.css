@@ -1,0 +1,13 @@
+.tenant-chat-composer.tenant-chat-composer--mobile .soln-chat-mobile-input-panel {
+  width: 100%;
+  height: 0;
+  min-width: 0;
+  min-height: 0;
+  flex-shrink: 0;
+  overflow: hidden;
+  transition: none;
+}
+
+.tenant-chat-composer.tenant-chat-composer--mobile .soln-chat-mobile-input-panel[data-reserving="true"] {
+  height: max(0px, calc(var(--tenant-chat-input-panel-height) - var(--soln-chat-keyboard-inset, 0px)));
+}

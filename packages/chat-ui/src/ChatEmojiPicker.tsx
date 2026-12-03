@@ -95,4 +95,3 @@ export function ChatEmojiPicker({selected,disabled,onSelect,mobile=false,locale,
       </div>
   </div>;
 }
-

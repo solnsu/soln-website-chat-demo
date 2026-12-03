@@ -1,10 +1,11 @@
 'use client';
 
-import { lazy, Suspense, useEffect, useLayoutEffect, useRef, useState } from 'react';
-import { FileText, Smile } from 'lucide-react';
-import { LuPlus } from 'react-icons/lu';
+import { lazy, Suspense, useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { FileText } from 'lucide-react';
+import { LuPlus, LuSmile } from 'react-icons/lu';
 import { Button, Popover } from 'antd';
 import { ChatTextInput, ChatComposerShell, ChatComposerToolbar, ChatComposerReply, ChatComposerAttachments, ChatComposerAttachment, useChatCompactComposer } from '@soln/chat-ui';
+import { useChatMobileInputPanel } from '@soln/chat-ui/mobile-input-panel';
 import { ChatComposerSendActions } from '@soln/chat-ui/voice';
 import { guestChatAttachmentMediaType, guestChatFileAccept, type AnonymousChatMessage, type ChatAnonymousMedia } from '@soln/chat-sdk';
 import type { WebsiteChatCopy } from '@/lib/website-chat-copy';
@@ -43,6 +44,14 @@ export function WebsiteChatComposer({ chat, active, copy, locale, reply, clearRe
   const input = useRef<HTMLTextAreaElement>(null), fileInput = useRef<HTMLInputElement>(null);
   const [files, setFiles] = useState<DraftFile[]>([]);
   const [picker, setPicker] = useState(false);
+  const [pickerRendered, setPickerRendered] = useState(false);
+  const [composerElement, setComposerElement] = useState<HTMLTextAreaElement | null>(null);
+  const setComposerRef = useCallback((element: HTMLTextAreaElement | null) => {
+    input.current = element; setComposerElement(element);
+  }, []);
+  const mobileInputPanel = useChatMobileInputPanel({ enabled: compact && active,
+    composer: composerElement, open: picker, onOpenChange: setPicker, scopeKey: chat.session?.conversationId });
+  useEffect(() => { if (picker) setPickerRendered(true); }, [picker]);
   const [uploading, setUploading] = useState(false);
   const uploads = useRef(new Map<string, ChatAnonymousMedia>()), busy = useRef(false);
   const mounted = useRef(true);
@@ -124,10 +133,10 @@ export function WebsiteChatComposer({ chat, active, copy, locale, reply, clearRe
   };
   const action = (label: string, icon: React.ReactNode, click?: () => void, className = '', expanded?: boolean) => <button type="button" className={`soln-base-icon-button ${className}`}
     aria-label={label} title={label} aria-expanded={expanded} disabled={disabled || voiceLayout}
-    onPointerDown={compact ? event => event.preventDefault() : undefined} onClick={click}>{icon}</button>;
-  const toggleMobilePicker = () => { input.current?.blur(); setPicker(current => !current); };
+    onPointerDown={compact ? mobileInputPanel.captureKeyboardHeight : undefined} onClick={click}>{icon}</button>;
+  const toggleMobilePicker = () => mobileInputPanel.changeOpen(!picker);
   const popupContainer = (trigger: HTMLElement) => trigger.closest<HTMLElement>('[data-website-chat]') || trigger.parentElement!;
-  return <form className={`${styles.composer}${compact ? ` tenant-chat-composer tenant-chat-composer--mobile ${styles.mobileComposer}` : ''}`}
+  return <form style={compact ? mobileInputPanel.style : undefined} className={`${styles.composer}${compact ? ` tenant-chat-composer tenant-chat-composer--mobile ${styles.mobileComposer}` : ''}`}
     onSubmit={event => { event.preventDefault(); if (voiceRecorder.draft) void voiceRecorder.send(); else void submit(); }}
     onDragOver={event => { if (!disabled && !voiceLayout && event.dataTransfer.types.includes('Files')) event.preventDefault(); }}
     onDrop={event => { event.preventDefault(); if (!voiceLayout) addFiles(Array.from(event.dataTransfer.files)); }}>
@@ -136,10 +145,10 @@ export function WebsiteChatComposer({ chat, active, copy, locale, reply, clearRe
         disabled={disabled} cancelLabel={copy.cancel} onCancel={clearReply} /> : null}
       {files.length ? <ChatComposerAttachments>{files.map(item => <DraftPreview key={item.id} item={item} copy={copy} disabled={disabled}
         remove={() => { setFiles(current => current.filter(file => file.id !== item.id)); uploads.current.delete(item.id); }} />)}</ChatComposerAttachments> : null}
-      <ChatTextInput ref={input} className={`soln-base-composer-input ${styles.input} cp-sidebar-scrollbar`} value={chat.draft} maxLength={4000} rows={1}
+      <ChatTextInput ref={setComposerRef} className={`soln-base-composer-input ${styles.input} cp-sidebar-scrollbar`} value={chat.draft} maxLength={4000} rows={1}
         placeholder={voiceLayout ? '' : copy.placeholder} aria-label={copy.placeholder} disabled={disabled || voiceLayout}
         enterKeyHint={compact ? 'enter' : undefined}
-        onFocus={() => { if (compact) setPicker(false); }}
+        onFocus={mobileInputPanel.focusComposer}
         onPointerDown={event => {
           if (!compact || document.activeElement === event.currentTarget) return;
           const element = event.currentTarget, start = element.selectionStart, end = element.selectionEnd;
@@ -156,10 +165,10 @@ export function WebsiteChatComposer({ chat, active, copy, locale, reply, clearRe
             disabled={disabled || voiceLayout} icon={<LuPlus size={compact ? 22 : 18} />}
             onPointerDown={compact ? event => event.preventDefault() : undefined}
             onClick={() => fileInput.current?.click()} /> : null}
-          {compact ? action(copy.emoji, <Smile size={18} />, toggleMobilePicker, 'tenant-chat-sticker-picker__trigger', picker) : <Popover open={picker} onOpenChange={setPicker} trigger="click" placement="topLeft" getPopupContainer={popupContainer}
+          {compact ? action(copy.emoji, <LuSmile aria-hidden="true" size={compact ? 23 : 18} />, toggleMobilePicker, 'tenant-chat-sticker-picker__trigger', picker) : <Popover open={picker} onOpenChange={setPicker} trigger="click" placement="topLeft" getPopupContainer={popupContainer}
             content={<div>{picker ? <Suspense fallback={null}><WebsiteChatEmojiPicker locale={locale} copy={copy}
               disabled={disabled} onSelect={insertEmoji} /></Suspense> : null}</div>}>
-            {action(copy.emoji, <Smile size={18} />)}
+            {action(copy.emoji, <LuSmile aria-hidden="true" size={compact ? 23 : 18} />)}
           </Popover>}
         </> : null}>
         <ChatComposerSendActions recorder={voiceRecorder} canRecord={canRecord} hasContent={Boolean(chat.draft.trim() || files.length || voiceRecorder.draft)}
@@ -175,8 +184,11 @@ export function WebsiteChatComposer({ chat, active, copy, locale, reply, clearRe
           }} />
       </ChatComposerToolbar>
     </ChatComposerShell>
-    {compact && picker ? <div className={styles.mobileEmojiDock}>
-      <Suspense fallback={null}><WebsiteChatEmojiPicker mobile locale={locale} copy={copy} disabled={disabled} onSelect={insertEmoji} /></Suspense>
+    {compact ? <div className={`soln-chat-mobile-input-panel ${styles.mobileEmojiDock}`}
+      data-reserving={mobileInputPanel.reserving} aria-hidden={!picker} inert={!picker ? true : undefined}>
+      {pickerRendered || picker ? <div className={styles.mobileEmojiPanel}>
+        <Suspense fallback={null}><WebsiteChatEmojiPicker mobile locale={locale} copy={copy} disabled={disabled} onSelect={insertEmoji} /></Suspense>
+      </div> : null}
     </div> : null}
   </form>;
 }
