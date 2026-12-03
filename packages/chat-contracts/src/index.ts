@@ -4,6 +4,9 @@ import { chatContactCardsSchema } from './chat-contact-cards.js';
 import { whatsAppTemplateSnapshotSchema } from './whatsapp-template.js';
 import { guestChatAllowedMediaSchema } from './guest-media-policy.js';
 export * from './guest-media-policy.js';
+export * from './attachment-limits.js';
+export * from './human-handoff.js';
+export * from './quick-replies.js';
 export * from './whatsapp-access.js';
 export * from './chat-contact-cards.js';
 export * from './chat-location.js';
@@ -59,7 +62,10 @@ export const chatSharedHistoryMessageSchema = z.discriminatedUnion('kind', [
 export const chatSharedHistorySchema = z.strictObject({ messages: z.array(chatSharedHistoryMessageSchema).min(1).max(100) });
 export type ChatSharedHistory = z.infer<typeof chatSharedHistorySchema>;
 export type ChatSharedHistoryMessage = z.infer<typeof chatSharedHistoryMessageSchema>;
-const message = { systemNotice: z.strictObject({ type: z.literal('guest_session_ended') }).optional(), sharedHistory: chatSharedHistorySchema.optional(), schema: z.literal(CHAT_MESSAGE_SCHEMA), id: uuid, sequence: chatSequenceSchema,
+const message = { autoReply: z.boolean().optional(), systemNotice: z.union([
+  z.strictObject({ type: z.literal('guest_session_ended') }),
+  z.strictObject({ type: z.literal('human_handoff_accepted'), recipientName: z.string().min(1) }),
+]).optional(), sharedHistory: chatSharedHistorySchema.optional(), schema: z.literal(CHAT_MESSAGE_SCHEMA), id: uuid, sequence: chatSequenceSchema,
   conversationId: uuid, sender: chatSenderSchema, replyToMessage: chatMessageReferenceSchema.nullable(), createdAt: timestamp, reactions: z.array(chatReactionSchema).optional() };
 export const chatMessageSchema = z.discriminatedUnion('kind', [
   z.object({ ...message, ...standard }).strict(), z.object({ ...message, ...sticker }).strict(),
@@ -85,6 +91,7 @@ export const anonymousChatSessionSchema = z.object({
 export const anonymousChatCreatedSessionSchema = anonymousChatSessionSchema.extend({
   sessionToken: z.string().regex(/^[A-Za-z0-9_-]{43}$/),
 });
+export const guestChatSessionSchema = anonymousChatSessionSchema.omit({ expiresAt: true });
 const event = { schema: z.literal(MESSAGE_EVENT_SCHEMA), id: z.string().min(1), occurredAt: timestamp,
   actorMemberId: uuid.nullable() };
 // Inbox content belongs to its application; only chat content uses ChatMessage.
@@ -108,6 +115,7 @@ export type ChatListMessagesInput = z.input<typeof chatListMessagesInputSchema>;
 export type ChatMarkReadInput = z.input<typeof chatMarkReadInputSchema>;
 export type ChatSendResult = z.infer<typeof chatSendResultSchema>;
 export type AnonymousChatSession = z.infer<typeof anonymousChatSessionSchema>;
+export type GuestChatSession = z.infer<typeof guestChatSessionSchema>;
 export type MessageEvent = z.infer<typeof messageEventSchema>;
 
 export { chatContractDeclaration } from './declaration.js';

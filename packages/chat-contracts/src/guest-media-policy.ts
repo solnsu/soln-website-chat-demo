@@ -24,8 +24,8 @@ export function guestChatAttachmentMediaType(attachment: { kind: string; mimeTyp
 }
 
 export function guestChatFileAccept(types: readonly GuestChatMediaType[]) {
-  if ((['image', 'video', 'audio', 'file'] as const).every(type => types.includes(type))) return undefined;
+  if (types.includes('file')) return undefined;
   return [types.includes('image') ? 'image/*' : '', types.includes('video') ? 'video/*' : '',
-    types.includes('audio') ? 'audio/*' : '', ...(types.includes('file') ? CHAT_DOCUMENT_ATTACHMENT_ACCEPT : [])]
+    types.includes('audio') ? 'audio/*' : '']
     .filter(Boolean).join(',');
 }

@@ -1,19 +1,11 @@
-import { anonymousChatSessionSchema, anonymousChatCreatedSessionSchema,
-  chatListMessagesInputSchema, chatMarkReadInputSchema, chatSendResultSchema, chatMessagePageSchema,
-  chatReadResultSchema, type AnonymousChatSession, type ChatListMessagesInput,
-  chatAnonymousSendInputSchema, chatAnonymousMediaUploadSchema, chatAnonymousMediaSchema, chatAnonymousMediaReadInputSchema,
-  chatAnonymousMediaContentSchema, chatAnonymousStickerListInputSchema, chatAnonymousStickerPageSchema,
-  type ChatAnonymousSendInput, type ChatAnonymousMediaUpload,
-  type ChatMarkReadInput, chatAnonymousReactionInputSchema, chatReactionResultSchema } from '@soln/chat-contracts';
+import { anonymousChatSessionSchema, anonymousChatCreatedSessionSchema, type AnonymousChatSession } from '@soln/chat-contracts';
+import { chatOperations, type ResponseSchema } from './operations.js';
+import { AnonymousChatError } from './errors.js';
+export { AnonymousChatError } from './errors.js';
 export { guestChatAttachmentMediaType, guestChatFileAccept, GUEST_CHAT_MEDIA_TYPES, CHAT_ANONYMOUS_MEDIA_MAX_BYTES, CHAT_MESSAGE_SCHEMA, CHAT_MESSAGE_PAGE_SCHEMA, MESSAGE_EVENT_SCHEMA,
   chatMessageSchema, chatMessagePageSchema, messageEventSchema } from '@soln/chat-contracts';
 
-type ResponseSchema<T> = { safeParse(value: unknown): { success: true; data: T } | { success: false } };
 export type * from './types.js';
-
-export class AnonymousChatError extends Error {
-  constructor(readonly code: string, readonly status: number) { super(code); this.name = 'AnonymousChatError'; }
-}
 
 export function createAnonymousChatClient(options: {
   runtimeOrigin: string;
@@ -59,11 +51,6 @@ export function createAnonymousChatClient(options: {
     return result.data;
   }
 
-  function input<T>(schema: ResponseSchema<T>, value: unknown): T {
-    const result = schema.safeParse(value);
-    if (!result.success) throw new AnonymousChatError('CHAT_INPUT_INVALID', 0);
-    return result.data;
-  }
   const getSession = () => request('session.get', anonymousChatSessionSchema);
   return {
     // Persist this bearer credential only in storage controlled by the integrating application.
@@ -77,27 +64,7 @@ export function createAnonymousChatClient(options: {
       return pendingCreate;
     },
     getSession,
-    async sendMessage(value: ChatAnonymousSendInput) {
-      return request('message.send', chatSendResultSchema, input(chatAnonymousSendInputSchema, value));
-    },
-    async uploadMedia(value: ChatAnonymousMediaUpload) {
-      return request('media.upload', chatAnonymousMediaSchema, input(chatAnonymousMediaUploadSchema, value));
-    },
-    async readMedia(value: { assetId: string }) {
-      return request('media.read', chatAnonymousMediaContentSchema, input(chatAnonymousMediaReadInputSchema, value));
-    },
-    async listStickers(value: { afterId?: string; limit?: number } = {}) {
-      return request('sticker.list', chatAnonymousStickerPageSchema, input(chatAnonymousStickerListInputSchema, value));
-    },
-    async listMessages(value: ChatListMessagesInput = {}) {
-      return request('message.list', chatMessagePageSchema, input(chatListMessagesInputSchema, value));
-    },
-    async reactToMessage(value: { messageId: string; requestId: string; emoji: string }) {
-      return request('message.react', chatReactionResultSchema, input(chatAnonymousReactionInputSchema, value));
-    },
-    async markRead(value: ChatMarkReadInput) {
-      return request('conversation.mark-read', chatReadResultSchema, input(chatMarkReadInputSchema, value));
-    },
+    ...chatOperations(request),
   };
 }
 
