@@ -48,7 +48,17 @@
 .tenant-chat-reaction-menu__retry { padding: 0 4px; border: 0; border-radius: 4px; background: transparent; color: var(--soln-base-primary, var(--ant-color-primary)); font: inherit; line-height: 20px; cursor: pointer; }
 .tenant-chat-reaction-menu__retry:hover { background: var(--soln-base-fill-hover, var(--ant-color-fill-secondary)); }
 .tenant-chat-reaction-menu__loading { height: 100%; display: flex; align-items: center; justify-content: center; }
-.tenant-chat-reaction-menu__categories { display: grid; grid-template-columns: repeat(8,minmax(0,1fr)); gap: 2px; margin-top: 8px; padding-top: 8px; border-top: 1px solid var(--soln-base-border, var(--ant-color-border-secondary)); }
+.tenant-chat-reaction-menu__categories {
+  /* Keep category buttons above the virtual list's full-height spacer. */
+  position: relative;
+  z-index: 1;
+  display: grid;
+  grid-template-columns: repeat(8,minmax(0,1fr));
+  gap: 2px;
+  margin-top: 8px;
+  padding-top: 8px;
+  border-top: 1px solid var(--soln-base-border, var(--ant-color-border-secondary));
+}
 .tenant-chat-reaction-menu__categories button { justify-self: center; width: 30px; min-width: 0; height: 30px; padding: 0; border: 0; border-radius: 50%; color: var(--soln-base-text-secondary, var(--ant-color-text-secondary)); background: transparent; cursor: pointer; }
 .tenant-chat-reaction-menu__categories button:hover { background: var(--soln-base-fill-hover, var(--ant-color-fill-secondary)); }
 .tenant-chat-reaction-menu__categories button[aria-pressed='true'] { color: var(--soln-base-text, var(--ant-color-text)); background: var(--soln-base-fill-hover, var(--ant-color-fill-secondary)); }
